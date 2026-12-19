@@ -8,10 +8,6 @@
 
 <br />
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/SioRb1?referralCode=ANTONIO&utm_medium=integration&utm_source=template&utm_campaign=generic)
-
-<br />
-
 <p>
   <a href="https://cwa.run/clerk"><img src="https://img.shields.io/badge/Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white" alt="Clerk" /></a>&nbsp;
   <a href="https://cwa.run/polar"><img src="https://img.shields.io/badge/Polar-000000?style=for-the-badge&logo=polar&logoColor=white" alt="Polar" /></a>&nbsp;
@@ -24,10 +20,6 @@
 </div>
 
 <br />
-
-```bash
-git checkout 04-backend-infrastructure  # example: jump to Chapter 4
-```
 
 ## Features
 
@@ -54,8 +46,8 @@ git checkout 04-backend-infrastructure  # example: jump to Chapter 4
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/code-with-antonio/resonance.git
-cd resonance
+git clone https://github.com/dev-sire/MonoVox.git
+cd MonoVox
 npm install
 ```
 
