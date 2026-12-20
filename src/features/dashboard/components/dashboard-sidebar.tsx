@@ -131,7 +131,7 @@ export function DashboardSidebar() {
     },
     {
       title: "Help and support",
-      url: "mailto:business@codewithantonio.com",
+      url: "mailto:aman.shahid@devsire.me",
       icon: Headphones,
     },
   ];
@@ -154,7 +154,7 @@ export function DashboardSidebar() {
             className="rounded-sm"
           />
           <span className="group-data-[collapsible=icon]:hidden font-semibold text-lg tracking-tighter text-foreground">
-            Resonance
+            MonoVox
           </span>
           <SidebarTrigger className="ml-auto lg:hidden" />
         </div>
