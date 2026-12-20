@@ -20,6 +20,8 @@
 # production
 /build
 
+monovox-release
+
 # misc
 .DS_Store
 *.pem
