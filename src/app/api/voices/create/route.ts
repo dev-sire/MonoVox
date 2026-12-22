@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { uploadAudio } from "@/lib/r2";
 import { VOICE_CATEGORIES } from "@/features/voices/data/voice-categories";
 import type { VoiceCategory } from "@/generated/prisma/client";
+import { checkVoiceCreateRateLimit } from "@/lib/rate-limit";
 
 const createVoiceSchema = z.object({
   name: z.string().min(1, "Voice name is required"),
@@ -38,6 +39,12 @@ export async function POST(request: Request) {
   } catch {
     // Customer doesn't exist in Polar yet -> no subscription
     return Response.json({ error: "SUBSCRIPTION_REQUIRED" }, { status: 403 });
+  }
+
+  // Rate limits + max custom voices (protects storage + abuse)
+  const rateLimit = await checkVoiceCreateRateLimit(orgId);
+  if (!rateLimit.ok) {
+    return Response.json({ error: rateLimit.message }, { status: 429 });
   }
 
   const url = new URL(request.url);

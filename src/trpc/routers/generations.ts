@@ -6,9 +6,12 @@ import { TRPCError } from "@trpc/server";
 import { chatterbox } from "@/lib/chatterbox-client";
 import { prisma } from "@/lib/db";
 import { uploadAudio } from "@/lib/r2";
+import {
+  checkTtsRateLimit,
+  findDuplicateGeneration,
+} from "@/lib/rate-limit";
 import { TEXT_MAX_LENGTH } from "@/features/text-to-speech/data/constants";
 import { createTRPCRouter, orgProcedure } from "../init";
-
 export const generationsRouter = createTRPCRouter({
   getById: orgProcedure
     .input(z.object({ id: z.string() }))
@@ -76,6 +79,33 @@ export const generationsRouter = createTRPCRouter({
           code: "FORBIDDEN",
           message: "SUBSCRIPTION_REQUIRED",
         });
+      }
+
+      // Rate limits + daily character budget (protects Modal credits)
+      const rateLimit = await checkTtsRateLimit(ctx.orgId, input.text.length);
+      if (!rateLimit.ok) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message: rateLimit.message,
+        });
+      }
+
+      // Skip Modal if an identical generation already exists recently
+      const duplicateId = await findDuplicateGeneration({
+        orgId: ctx.orgId,
+        voiceId: input.voiceId,
+        text: input.text,
+        temperature: input.temperature,
+        topP: input.topP,
+        topK: input.topK,
+        repetitionPenalty: input.repetitionPenalty,
+      });
+      if (duplicateId) {
+        Sentry.logger.info("Generation deduped (cache hit)", {
+          orgId: ctx.orgId,
+          generationId: duplicateId,
+        });
+        return { id: duplicateId };
       }
 
       const voice = await prisma.voice.findUnique({
