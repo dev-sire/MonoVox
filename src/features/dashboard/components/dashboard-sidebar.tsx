@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
@@ -36,6 +37,7 @@ import Link from "next/link";
 import { UsageContainer } from "@/features/billing/components/usage-container";
 import { VoiceCreateDialog } from "@/features/voices/components/voice-create-dialog";
 import { useState } from "react";
+import { openFeedbackForm } from "@/lib/feedback";
 
 interface MenuItem {
   title: string;
@@ -98,6 +100,7 @@ function NavSection({ label, items, pathname }: NavSectionProps) {
 export function DashboardSidebar() {
   const pathname = usePathname();
   const clerk = useClerk();
+  const { setOpenMobile } = useSidebar();
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false);
 
   const mainMenuItems: MenuItem[] = [
@@ -131,8 +134,12 @@ export function DashboardSidebar() {
     },
     {
       title: "Help and support",
-      url: "mailto:aman.shahid@devsire.me",
       icon: Headphones,
+      onClick: () => {
+        // The mobile sidebar is modal and would block the form
+        setOpenMobile(false);
+        openFeedbackForm("support");
+      },
     },
   ];
 

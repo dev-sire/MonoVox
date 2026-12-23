@@ -1,10 +1,9 @@
 "use client";
 
 import { useUser } from "@clerk/nextjs";
-import { Headphones, ThumbsUp } from "lucide-react";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+
+import { SupportButtons } from "@/components/support-buttons";
 
 export function DashboardHeader() {
   const { isLoaded, user } = useUser();
@@ -21,18 +20,7 @@ export function DashboardHeader() {
       </div>
 
       <div className="lg:flex items-center gap-3 hidden">
-        <Button variant="outline" size="sm" asChild>
-          <Link href="mailto:aman.shahid@devsire.me">
-            <ThumbsUp />
-            <span className="hidden lg:block">Feedback</span>
-          </Link>
-        </Button>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="mailto:aman.shahid@devsire.me">
-            <Headphones />
-            <span className="hidden lg:block">Need help?</span>
-          </Link>
-        </Button>
+        <SupportButtons />
       </div>
 
       

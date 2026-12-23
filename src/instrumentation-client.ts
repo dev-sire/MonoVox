@@ -7,7 +7,15 @@ import * as Sentry from "@sentry/nextjs";
 Sentry.init({
   dsn: "https://8a290582b131f3bcd4baabc9a3d703c4@o4510953522528256.ingest.de.sentry.io/4510953551298640",
 
-  integrations: [Sentry.replayIntegration()],
+  integrations: [
+    Sentry.replayIntegration(),
+    // No floating widget: our own buttons open the form (see lib/feedback.ts)
+    Sentry.feedbackIntegration({
+      autoInject: false,
+      colorScheme: "light",
+      showBranding: false,
+    }),
+  ],
 
   // ~10% of requests — plenty for debugging, saves span quota
   tracesSampleRate: 0.1,
