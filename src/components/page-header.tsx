@@ -1,4 +1,3 @@
-
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { SupportButtons } from "@/components/support-buttons";
 import { cn } from "@/lib/utils";

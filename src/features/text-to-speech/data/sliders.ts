@@ -51,3 +51,37 @@ export const sliders: Slider[] = [
     defaultValue: 1.2,
   },
 ];
+
+// How far above their defaults all sliders may go combined.
+// 1 = one slider's full boost, so 1.5 leaves room for one at max plus some more.
+const BOOST_BUDGET = 1.5;
+
+const boost = (slider: Slider, value: number) =>
+  Math.max(0, (value - slider.defaultValue) / (slider.max - slider.defaultValue));
+
+// Keeps the slider being moved as is, and pulls the other boosted ones down to fit the budget
+export function getBalancedValues(
+  values: Record<Slider["id"], number>,
+  changedId: Slider["id"],
+) {
+  const changed = sliders.find((s) => s.id === changedId)!;
+  const others = sliders.filter((s) => s.id !== changedId);
+
+  const available = BOOST_BUDGET - boost(changed, values[changedId]);
+  const used = others.reduce((sum, s) => sum + boost(s, values[s.id]), 0);
+  const adjusted: Partial<Record<Slider["id"], number>> = {};
+
+  if (used <= available) return adjusted;
+
+  for (const s of others) {
+    if (boost(s, values[s.id]) === 0) continue;
+
+    const next =
+      s.defaultValue + (values[s.id] - s.defaultValue) * (available / used);
+    // Round down so the total never exceeds the budget
+    const precision = s.step < 1 ? 100 : 1;
+    adjusted[s.id] = Math.floor(next * precision + 1e-6) / precision;
+  }
+
+  return adjusted;
+}
