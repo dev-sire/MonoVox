@@ -5,7 +5,10 @@
 import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
-  dsn: "https://4bed1d4c90a9649d7c40899a417d9dd8@o4512635887353856.ingest.us.sentry.io/4512635892137984",
+  // Expected when a non-subscriber tries to generate; not a bug
+  ignoreErrors: ["SUBSCRIPTION_REQUIRED"],
+
+  dsn: "https://8a290582b131f3bcd4baabc9a3d703c4@o4510953522528256.ingest.de.sentry.io/4510953551298640",
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 0.1,

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { useCheckout } from "@/features/billing/hooks/use-checkout";
+import { UPGRADE_EVENT } from "@/features/billing/lib/upgrade-modal";
 import { useTRPC } from "@/trpc/client";
 
 // Change the suffix to show the modal to everyone again
@@ -30,6 +31,14 @@ export function IntroVideo() {
   const { checkout, isPending } = useCheckout();
   const [unseen, setUnseen] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  // Opened by a form after the server refused a request
+  useEffect(() => {
+    const show = () => setBlocked(true);
+    window.addEventListener(UPGRADE_EVENT, show);
+    return () => window.removeEventListener(UPGRADE_EVENT, show);
+  }, []);
 
   useEffect(() => {
     // Deferred so state isn't set synchronously inside the effect
@@ -48,13 +57,14 @@ export function IntroVideo() {
 
   const close = () => {
     setUnseen(false);
+    setBlocked(false);
     try {
       localStorage.setItem(STORAGE_KEY, "1");
     } catch {}
   };
 
   // Never pitch to subscribers, or before we know the status
-  const open = unseen && data?.hasActiveSubscription === false;
+  const open = blocked || (unseen && data?.hasActiveSubscription === false);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
@@ -62,9 +72,10 @@ export function IntroVideo() {
         <div className="flex flex-col justify-center gap-5 p-6 md:p-8">
           <div className="space-y-2">
             <DialogTitle className="text-2xl tracking-tight">
-              Unlock MonoVox
+              {blocked ? "Subscription required" : "Unlock MonoVox"}
             </DialogTitle>
             <DialogDescription>
+              {blocked && "Nothing was generated. "}
               Generate speech starting at $0.30 per 1,000 characters.
             </DialogDescription>
           </div>
