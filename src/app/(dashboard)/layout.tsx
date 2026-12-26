@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { IntroVideo } from "@/components/intro-video";
 import { 
   SidebarInset, 
   SidebarProvider
@@ -22,6 +23,7 @@ export default async function DashboardLayout({
           {children}
         </main>
       </SidebarInset>
+      <IntroVideo />
     </SidebarProvider>
   )
 };
